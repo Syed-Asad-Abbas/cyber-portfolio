@@ -3,21 +3,20 @@ import {
   Terminal,
   Shield,
   Search,
-  Lock,
-  Cpu,
-  Globe,
-  FileText,
   Award,
   Github,
   Linkedin,
   Mail,
   ExternalLink,
   ChevronRight,
-  Code
+  HardDrive
 } from 'lucide-react';
+import { projects } from './data/projects';
+import ProjectModal from './components/ProjectModal';
 
 const App = () => {
   const [activeTab, setActiveTab] = useState('all');
+  const [selectedProject, setSelectedProject] = useState(null);
   const [typedText, setTypedText] = useState('');
   const [terminalPhase, setTerminalPhase] = useState(0);
   const [whoamiPropText, setWhoamiPropText] = useState('');
@@ -113,45 +112,6 @@ const App = () => {
       terminalContainerRef.current.scrollTop = terminalContainerRef.current.scrollHeight;
     }
   }, [terminalHistory, whoamiPropText, terminalPhase]);
-
-  const projects = [
-    {
-      id: 1,
-      title: "Honeypot Dashboard",
-      category: "Blue Team",
-      description: "Developed a comprehensive Honeypot Dashboard to monitor threats, visualize metrics, and track protocol exposure in real-time.",
-      tools: ["React", "Data Pipeline", "Threat Intelligence"],
-      link: "https://honeypotdashboard.netlify.app",
-      thumbnail: "https://images.unsplash.com/photo-1551808525-51a94da548ce?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      id: 2,
-      title: "Multimodal Phishing Detection System",
-      category: "Forensics",
-      description: "Built an advanced AI-driven phishing detection engine analyzing URL, DOM, and Visual features to identify malicious domains.",
-      tools: ["Python", "Machine Learning", "DOM Analysis"],
-      link: "#",
-      thumbnail: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      id: 3,
-      title: "Wazuh Home Lab",
-      category: "Red Team",
-      description: "Simulated an enterprise environment to map attack paths using BloodHound, documenting privilege escalation vectors from Domain User to DA.",
-      tools: ["Windows Server", "BloodHound", "PowerShell"],
-      link: "#",
-      thumbnail: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800&auto=format&fit=crop"
-    },
-    {
-      id: 4,
-      title: "Cloud Security Auditor",
-      category: "Cloud",
-      description: "Developed a Python script to audit AWS S3 bucket permissions and IAM roles for misconfigurations based on CIS Benchmarks.",
-      tools: ["Boto3", "Python", "Cloud Security"],
-      link: "#",
-      thumbnail: "https://images.unsplash.com/photo-1614064641913-6b67fd9d39c3?q=80&w=800&auto=format&fit=crop"
-    }
-  ];
 
   const filteredProjects = activeTab === 'all'
     ? projects
@@ -272,11 +232,11 @@ const App = () => {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {['all', 'Blue Team', 'Red Team', 'Forensics', 'Cloud'].map(tab => (
+              {['all', 'Blue Team', 'Incident Response', 'Malware Analysis', 'Email Security', 'Forensics'].map(tab => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-1.5 rounded text-xs uppercase tracking-widest transition-all ${activeTab === tab
+                  className={`px-3.5 py-1.5 rounded text-xs uppercase tracking-widest transition-all ${activeTab === tab
                     ? 'bg-emerald-500 text-slate-950 font-bold'
                     : 'border border-slate-800 hover:border-slate-600 text-slate-400'
                     }`}
@@ -289,24 +249,36 @@ const App = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProjects.map(project => (
-              <div
+              <article
                 key={project.id}
-                className="group relative bg-slate-900 border border-slate-800 rounded-lg hover:border-emerald-500/50 transition-all duration-300 flex flex-col overflow-hidden"
+                onClick={() => setSelectedProject(project)}
+                className="group relative bg-slate-900 border border-slate-800 rounded-lg hover:border-emerald-500/50 transition-all duration-300 flex flex-col overflow-hidden cursor-pointer"
               >
                 {/* Thumbnail Container */}
-                <div className="h-48 w-full overflow-hidden relative border-b border-slate-800">
-                  <div className="absolute inset-0 bg-slate-900/40 mix-blend-multiply z-10 group-hover:bg-transparent transition-colors duration-500"></div>
-                  <img
-                    src={project.thumbnail}
-                    alt={project.title}
-                    className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
-                  />
-                  <div className="absolute top-4 right-4 text-[10px] uppercase font-bold text-emerald-500 bg-slate-950/80 px-2 py-1 rounded backdrop-blur z-20 tracking-widest border border-emerald-500/20">
-                    [{project.category}]
-                  </div>
+                <div className="h-48 w-full overflow-hidden relative border-b border-slate-800 bg-slate-950">
+                  {project.thumbnail ? (
+                    <>
+                      <div className="absolute inset-0 bg-slate-950/20 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                      <img
+                        src={project.thumbnail}
+                        alt={project.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.12)_0%,transparent_70%)] p-6 text-center">
+                      <HardDrive size={36} className="text-emerald-500/80 mb-2 group-hover:scale-110 transition-transform duration-300" />
+                      <span className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                        DFIR Evidence Pipeline
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="p-6 flex flex-col flex-grow">
+                  <div className="text-[10px] uppercase font-bold text-emerald-400 tracking-widest mb-2">
+                    {project.badge}
+                  </div>
                   <h3 className="text-lg font-bold mb-3 group-hover:text-emerald-400 transition-colors">
                     {project.title}
                   </h3>
@@ -314,22 +286,24 @@ const App = () => {
                     {project.description}
                   </p>
                   <div className="flex flex-wrap gap-2 mb-6">
-                    {project.tools.map(tool => (
-                      <span key={tool} className="text-[10px] bg-slate-800 text-slate-300 px-2 py-1 rounded border border-slate-700 uppercase">
-                        {tool}
+                    {project.tags.map(tag => (
+                      <span key={tag} className="text-[10px] bg-slate-800 text-slate-300 px-2 py-1 rounded border border-slate-700 uppercase">
+                        {tag}
                       </span>
                     ))}
                   </div>
-                  <a
-                    href={project.link}
-                    target={project.link !== '#' ? "_blank" : undefined}
-                    rel={project.link !== '#' ? "noopener noreferrer" : undefined}
-                    className="flex items-center gap-2 text-xs font-bold text-emerald-500 hover:text-emerald-400 transition-colors group/link mt-auto"
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedProject(project);
+                    }}
+                    className="flex items-center gap-2 text-xs font-bold text-emerald-500 hover:text-emerald-400 transition-colors group/link mt-auto text-left"
                   >
-                    VIEW PROJECT <ExternalLink size={14} className="group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" />
-                  </a>
+                    OPEN CASE STUDY <ChevronRight size={14} className="group-hover/link:translate-x-1 transition-transform" />
+                  </button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
@@ -437,6 +411,12 @@ const App = () => {
         {/* Subtle Matrix-style fade out */}
         <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-emerald-500/5 to-transparent pointer-events-none"></div>
       </footer>
+
+      <ProjectModal
+        key={selectedProject?.id ?? 'closed'}
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </div>
   );
 };
